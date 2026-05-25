@@ -1,0 +1,299 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AccountStatus {
+  ACTIVE
+  BLOCKED
+  DELETED
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SlotStatus {
+  AVAILABLE
+  BOOKED
+  UNAVAILABLE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+}
+
+enum SessionStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+model Role {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  code     String @unique
+
+  users    User[]
+
+  @@map("roles")
+}
+
+model User {
+  id              Int           @id @default(autoincrement())
+  roleId          Int
+  fullName        String
+  email           String        @unique
+  passwordHash    String
+  phone           String?
+  accountStatus   AccountStatus @default(ACTIVE)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  role             Role          @relation(fields: [roleId], references: [id])
+
+  mentorProfile    MentorProfile?
+  menteeProfile    MenteeProfile?
+
+  sentMessages     Message[]     @relation("SentMessages")
+  receivedMessages Message[]     @relation("ReceivedMessages")
+
+  authoredComplaints Complaint[] @relation("ComplaintAuthor")
+  reportedComplaints Complaint[] @relation("ComplaintReportedUser")
+
+  adminActions       AdminAction[] @relation("AdminPerformedActions")
+  targetedAdminActions AdminAction[] @relation("AdminActionTargetUser")
+
+  @@map("users")
+}
+
+model MentorProfile {
+  id                 Int                @id @default(autoincrement())
+  userId             Int                @unique
+  description        String?
+  experience         String?
+  education          String?
+  hourlyRate         Decimal?           @db.Decimal(10, 2)
+  averageRating      Decimal            @default(0) @db.Decimal(3, 2)
+  verificationStatus VerificationStatus @default(PENDING)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  user               User               @relation(fields: [userId], references: [id])
+
+  skills             MentorSkill[]
+  categories         MentorCategory[]
+  availabilitySlots  AvailabilitySlot[]
+  bookings           Booking[]
+  sessions           Session[]
+  reviews            Review[]
+  adminActions       AdminAction[]
+
+  @@map("mentor_profiles")
+}
+
+model MenteeProfile {
+  id              Int       @id @default(autoincrement())
+  userId          Int       @unique
+  learningGoals   String?
+  interests       String?
+  currentLevel    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id])
+
+  bookings        Booking[]
+  sessions        Session[]
+  reviews         Review[]
+
+  @@map("mentee_profiles")
+}
+
+model Category {
+  id          Int              @id @default(autoincrement())
+  name        String           @unique
+  description String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  mentors     MentorCategory[]
+
+  @@map("categories")
+}
+
+model Skill {
+  id          Int           @id @default(autoincrement())
+  name        String        @unique
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  mentors     MentorSkill[]
+
+  @@map("skills")
+}
+
+model MentorCategory {
+  id              Int           @id @default(autoincrement())
+  mentorProfileId Int
+  categoryId      Int
+
+  mentorProfile   MentorProfile @relation(fields: [mentorProfileId], references: [id])
+  category        Category      @relation(fields: [categoryId], references: [id])
+
+  @@unique([mentorProfileId, categoryId])
+  @@map("mentor_categories")
+}
+
+model MentorSkill {
+  id              Int           @id @default(autoincrement())
+  mentorProfileId Int
+  skillId         Int
+
+  mentorProfile   MentorProfile @relation(fields: [mentorProfileId], references: [id])
+  skill           Skill         @relation(fields: [skillId], references: [id])
+
+  @@unique([mentorProfileId, skillId])
+  @@map("mentor_skills")
+}
+
+model AvailabilitySlot {
+  id              Int        @id @default(autoincrement())
+  mentorProfileId Int
+  startTime       DateTime
+  endTime         DateTime
+  status          SlotStatus @default(AVAILABLE)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  mentorProfile   MentorProfile @relation(fields: [mentorProfileId], references: [id])
+  booking         Booking?
+
+  @@map("availability_slots")
+}
+
+model Booking {
+  id              Int           @id @default(autoincrement())
+  menteeProfileId Int
+  mentorProfileId Int
+  slotId          Int           @unique
+  topic           String?
+  status          BookingStatus @default(PENDING)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  menteeProfile   MenteeProfile   @relation(fields: [menteeProfileId], references: [id])
+  mentorProfile   MentorProfile   @relation(fields: [mentorProfileId], references: [id])
+  slot            AvailabilitySlot @relation(fields: [slotId], references: [id])
+
+  session         Session?
+
+  @@map("bookings")
+}
+
+model Session {
+  id              Int           @id @default(autoincrement())
+  bookingId       Int           @unique
+  mentorProfileId Int
+  menteeProfileId Int
+  scheduledAt     DateTime
+  format          String?
+  status          SessionStatus @default(SCHEDULED)
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  booking         Booking       @relation(fields: [bookingId], references: [id])
+  mentorProfile   MentorProfile @relation(fields: [mentorProfileId], references: [id])
+  menteeProfile   MenteeProfile @relation(fields: [menteeProfileId], references: [id])
+
+  review          Review?
+
+  @@map("sessions")
+}
+
+model Review {
+  id              Int       @id @default(autoincrement())
+  sessionId       Int       @unique
+  menteeProfileId Int
+  mentorProfileId Int
+  rating          Int
+  comment         String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  session         Session       @relation(fields: [sessionId], references: [id])
+  menteeProfile   MenteeProfile @relation(fields: [menteeProfileId], references: [id])
+  mentorProfile   MentorProfile @relation(fields: [mentorProfileId], references: [id])
+
+  complaints      Complaint[]
+
+  @@map("reviews")
+}
+
+model Message {
+  id             Int      @id @default(autoincrement())
+  senderUserId   Int
+  receiverUserId Int
+  text           String
+  sentAt         DateTime @default(now())
+  isRead         Boolean  @default(false)
+
+  sender         User     @relation("SentMessages", fields: [senderUserId], references: [id])
+  receiver       User     @relation("ReceivedMessages", fields: [receiverUserId], references: [id])
+
+  @@map("messages")
+}
+
+model Complaint {
+  id               Int             @id @default(autoincrement())
+  authorUserId     Int
+  reportedUserId   Int?
+  reviewId         Int?
+  reason           String
+  description      String?
+  status           ComplaintStatus @default(OPEN)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  author           User            @relation("ComplaintAuthor", fields: [authorUserId], references: [id])
+  reportedUser     User?           @relation("ComplaintReportedUser", fields: [reportedUserId], references: [id])
+  review           Review?         @relation(fields: [reviewId], references: [id])
+
+  adminActions     AdminAction[]
+
+  @@map("complaints")
+}
+
+model AdminAction {
+  id               Int       @id @default(autoincrement())
+  adminUserId      Int
+  complaintId      Int?
+  targetUserId     Int?
+  mentorProfileId  Int?
+  actionType       String
+  description      String?
+  actionDate       DateTime  @default(now())
+
+  adminUser        User            @relation("AdminPerformedActions", fields: [adminUserId], references: [id])
+  complaint        Complaint?      @relation(fields: [complaintId], references: [id])
+  targetUser       User?           @relation("AdminActionTargetUser", fields: [targetUserId], references: [id])
+  mentorProfile    MentorProfile?  @relation(fields: [mentorProfileId], references: [id])
+
+  @@map("admin_actions")
+}
