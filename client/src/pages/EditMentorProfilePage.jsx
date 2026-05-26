@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2, Save } from "lucide-react";
 import { getCatalogOptions } from "@/api/catalogApi";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+
 
 import {
   getMyMentorProfile,
@@ -20,7 +23,7 @@ export default function EditMentorProfilePage() {
   const [skills, setSkills] = useState([]);
   const [selectedCategoryIds, setSelectedCategoryIds] = useState([]);
   const [selectedSkillIds, setSelectedSkillIds] = useState([]);
-
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -43,6 +46,7 @@ useEffect(() => {
       setExperience(profile.experience || "");
       setEducation(profile.education || "");
       setHourlyRate(profile.hourlyRate || "");
+      setPhone(profile.user?.phone || "");
 
       setCategories(optionsData.categories || []);
       setSkills(optionsData.skills || []);
@@ -96,6 +100,7 @@ const toggleSkill = (skillId) => {
   experience,
   education,
   hourlyRate,
+  phone: phone.trim(),
   categoryIds: selectedCategoryIds,
   skillIds: selectedSkillIds,
 });
@@ -190,6 +195,17 @@ const toggleSkill = (skillId) => {
               className="min-h-[100px] w-full resize-none rounded-lg border border-border bg-background px-3 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary"
             />
           </div>
+
+          <div className="space-y-2">
+      <Label htmlFor="phone">Номер телефону</Label>
+       <Input
+    id="phone"
+    type="tel"
+    value={phone}
+    onChange={(e) => setPhone(e.target.value)}
+    placeholder="+380..."
+         />
+      </div>
 
           <div>
             <label

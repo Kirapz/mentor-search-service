@@ -832,18 +832,35 @@ const handleSendMessage = async (e) => {
                           className={`flex ${isMine ? "justify-end" : "justify-start"}`}
                         >
                           <div
-                            className={`max-w-[80%] rounded-lg border px-3 py-2 text-sm ${
+                            className={`max-w-[75%] rounded-xl px-3 py-2 text-sm ${
                               isMine
-                                ? "border-primary/30 bg-primary/10 text-foreground"
-                                : "border-border bg-background text-muted-foreground"
+                                ? "bg-foreground text-background"
+                                : "bg-muted text-foreground"
                             }`}
                           >
-                            <p>{message.text}</p>
+                            <p
+                              className={`mb-1 text-[11px] font-medium ${
+                                isMine ? "text-background/70" : "text-muted-foreground"
+                              }`}
+                            >
+                              {message.sender?.fullName || "Користувач"}
+                            </p>
 
-                            <p className="mt-1 text-[10px] text-muted-foreground">
-                              {message.sentAt
-                                ? new Date(message.sentAt).toLocaleString("uk-UA")
-                                : ""}
+                            <p className="whitespace-pre-wrap break-words">
+                              {message.text}
+                            </p>
+
+                            <p
+                              className={`mt-1 text-[10px] ${
+                                isMine ? "text-background/60" : "text-muted-foreground"
+                              }`}
+                            >
+                              {new Date(message.sentAt).toLocaleString("uk-UA", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
                             </p>
                           </div>
                         </div>

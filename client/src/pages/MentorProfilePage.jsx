@@ -180,17 +180,9 @@ export default function MentorProfilePage() {
                 to={`/booking?mentor=${mentor.id}`}
                 className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
               >
-                <CalendarDays className="h-4 w-4" />
-                Забронювати сесію
-              </Link>
-
-              <button
-                type="button"
-                className="flex items-center gap-1.5 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-muted-foreground transition hover:bg-muted/50"
-              >
                 <MessageSquare className="h-4 w-4" />
                 Написати повідомлення
-              </button>
+              </Link>
             </div>
           </div>
         </div>

@@ -53,6 +53,7 @@ export const updateMyMentorProfile = async ({
   experience,
   education,
   hourlyRate,
+  phone,
   categoryIds,
   skillIds,
 }) => {
@@ -64,6 +65,7 @@ export const updateMyMentorProfile = async ({
       experience,
       education,
       hourlyRate,
+      phone,
       categoryIds,
       skillIds,
     }),

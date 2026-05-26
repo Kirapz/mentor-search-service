@@ -15,7 +15,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
+  const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -51,6 +51,7 @@ export default function RegisterPage() {
         email: email.trim(),
         password,
         role,
+        phone: phone.trim(),
       });
 
       navigate("/login", {
@@ -142,6 +143,21 @@ export default function RegisterPage() {
             />
           </div>
         </div>
+
+        <div className="space-y-2">
+  <Label htmlFor="phone">Номер телефону</Label>
+  <div className="relative">
+    <Input
+      id="phone"
+      type="tel"
+      autoComplete="tel"
+      placeholder="+380..."
+      value={phone}
+      onChange={(e) => setPhone(e.target.value)}
+      className="h-12"
+    />
+  </div>
+</div>
 
         <div className="space-y-2">
           <Label htmlFor="password">Пароль</Label>

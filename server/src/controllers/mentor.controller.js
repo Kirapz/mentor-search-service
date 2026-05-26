@@ -1,5 +1,4 @@
 import prisma from "../lib/prisma.js";
-
 const formatMentorProfile = (profile) => {
   if (!profile) return null;
 
@@ -22,6 +21,7 @@ export const getApprovedMentors = async (req, res) => {
             id: true,
             fullName: true,
             email: true,
+            phone: true,
           },
         },
         categories: {
@@ -176,6 +176,7 @@ export const getMyMentorProfile = async (req, res) => {
             id: true,
             fullName: true,
             email: true,
+            phone: true,
           },
         },
         categories: {
@@ -222,9 +223,13 @@ export const updateMyMentorProfile = async (req, res) => {
       experience,
       education,
       hourlyRate,
+      phone,
       categoryIds = [],
       skillIds = [],
     } = req.body;
+
+    console.log("UPDATE MENTOR BODY:", req.body);
+    console.log("PHONE FROM BODY:", phone);
 
     const profile = await prisma.mentorProfile.findUnique({
       where: {
@@ -279,6 +284,15 @@ export const updateMyMentorProfile = async (req, res) => {
         });
       }
 
+      await tx.user.update({
+         where: {
+          id: req.user.id,
+         },
+         data: {
+          phone: phone?.trim() || null,
+         },
+    });
+
       return tx.mentorProfile.update({
         where: {
           id: profile.id,
@@ -298,6 +312,7 @@ export const updateMyMentorProfile = async (req, res) => {
               id: true,
               fullName: true,
               email: true,
+              phone: true,
             },
           },
           categories: {

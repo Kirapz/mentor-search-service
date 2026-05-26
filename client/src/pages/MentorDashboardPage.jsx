@@ -215,7 +215,8 @@ export default function MentorDashboardPage() {
               {user?.fullName || "Наставник"}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {user?.email} · Кабінет наставника
+              {user?.email} 
+              {user?.phone ? ` · ${user.phone}` : ""} · Кабінет наставника
             </p>
           </div>
 
@@ -509,7 +510,7 @@ export default function MentorDashboardPage() {
             </p>
           ) : (
             <div className="mb-4 space-y-2">
-              {(expandSlots ? slots : slots.slice(0, 5)).map((slot) => {
+              {(expandSlots ? slots : slots.slice(0, 3)).map((slot) => {
                 const start = new Date(slot.startTime);
                 const end = new Date(slot.endTime);
                 const dateStr = start.toLocaleDateString("uk-UA", {

@@ -202,6 +202,7 @@ model Booking {
   slot            AvailabilitySlot @relation(fields: [slotId], references: [id])
 
   session         Session?
+  messages        Message[]
 
   @@map("bookings")
 }
@@ -250,12 +251,14 @@ model Message {
   id             Int      @id @default(autoincrement())
   senderUserId   Int
   receiverUserId Int
+  bookingId      Int?
   text           String
   sentAt         DateTime @default(now())
   isRead         Boolean  @default(false)
 
   sender         User     @relation("SentMessages", fields: [senderUserId], references: [id])
   receiver       User     @relation("ReceivedMessages", fields: [receiverUserId], references: [id])
+  booking        Booking? @relation(fields: [bookingId], references: [id])
 
   @@map("messages")
 }

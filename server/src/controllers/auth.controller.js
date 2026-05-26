@@ -22,13 +22,18 @@ const sanitizeUser = (user) => {
 
 export const register = async (req, res) => {
   try {
+    console.log("REGISTER BODY:", req.body);
+
     const {
       fullName,
       email,
       password,
       phone,
-      roleCode = "mentee",
+      roleCode,
+      role,
     } = req.body;
+
+    const selectedRoleCode = roleCode || role || "mentee";
 
     if (!fullName?.trim() || !email?.trim() || !password) {
       return res.status(400).json({
@@ -42,7 +47,7 @@ export const register = async (req, res) => {
       });
     }
 
-    if (roleCode !== "mentee" && roleCode !== "mentor") {
+    if (selectedRoleCode !== "mentee" && selectedRoleCode !== "mentor") {
       return res.status(400).json({
         message: "Некоректна роль користувача.",
       });
@@ -60,13 +65,13 @@ export const register = async (req, res) => {
       });
     }
 
-    const role = await prisma.role.findUnique({
+    const userRole = await prisma.role.findUnique({
       where: {
-        code: roleCode,
+        code: selectedRoleCode,
       },
     });
 
-    if (!role) {
+    if (!userRole) {
       return res.status(400).json({
         message: "Роль не знайдено. Запустіть seed.",
       });
@@ -81,14 +86,14 @@ export const register = async (req, res) => {
           email: email.trim().toLowerCase(),
           passwordHash,
           phone: phone?.trim() || null,
-          roleId: role.id,
+          roleId: userRole.id,
         },
         include: {
           role: true,
         },
       });
 
-      if (roleCode === "mentor") {
+      if (selectedRoleCode === "mentor") {
         await tx.mentorProfile.create({
           data: {
             userId: createdUser.id,
@@ -97,7 +102,7 @@ export const register = async (req, res) => {
         });
       }
 
-      if (roleCode === "mentee") {
+      if (selectedRoleCode === "mentee") {
         await tx.menteeProfile.create({
           data: {
             userId: createdUser.id,

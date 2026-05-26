@@ -146,6 +146,7 @@ export default function MenteeDashboardPage() {
 
             <p className="mt-1 text-sm text-muted-foreground">
               {user?.email}
+              {user?.phone ? ` · ${user.phone}` : ""}
             </p>
 
             <p className="mt-3 max-w-2xl text-sm text-muted-foreground">

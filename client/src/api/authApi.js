@@ -5,6 +5,7 @@ export const registerUser = async ({
   email,
   password,
   role,
+  phone,
 }) => {
   const response = await fetch(`${API_URL}/auth/register`, {
     method: "POST",
@@ -15,7 +16,8 @@ export const registerUser = async ({
       fullName,
       email,
       password,
-      role,
+      roleCode: role,
+      phone,
     }),
   });
 

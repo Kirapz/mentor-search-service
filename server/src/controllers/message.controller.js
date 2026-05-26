@@ -143,15 +143,6 @@ export const getConversation = async (req, res) => {
       });
     }
 
-    const hasConnection = await checkBookingConnection(req.user, otherUserId);
-
-    if (!hasConnection) {
-      return res.status(403).json({
-        message:
-          "Перегляд повідомлень доступний лише для користувачів, з якими є бронювання.",
-      });
-    }
-
     const messages = await prisma.message.findMany({
       where: {
         OR: [
